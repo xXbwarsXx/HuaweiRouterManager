@@ -202,7 +202,7 @@ public class MainActivity extends Activity {
         LinearLayout about=card();section(about,"Az alkalmazásról","");gap(about,9);
         about.addView(text("Huawei Router Manager",16,TEXT,true));gap(about,5);
         about.addView(text("0.3.4 Preview  ·  HG8147X6 előkészítő kliens",12,MUTED,false));gap(about,10);
-        about.addView(text("A kliens jelenleg csak a router webes felületének elérhetőségét teszteli. Nem végez bejelentkezést, forgalommérést vagy eszköztiltást.",11,MUTED,false));content.addView(about);
+        about.addView(text("A kliens már képes a router HTTPS-kezelőfelületének biztonságos, tanúsítvány-ujjlenyomathoz kötött vizsgálatára. Bejelentkezés, forgalommérés és eszköztiltás még nincs implementálva.",11,MUTED,false));content.addView(about);
     }
     private void settings(){
         content.removeAllViews();heading("KAPCSOLAT  /  ROUTER","Router beállítása","A helyi kezelőfelület adatai ezen a telefonon tárolódnak.");
