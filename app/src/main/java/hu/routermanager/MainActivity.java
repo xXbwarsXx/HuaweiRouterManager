@@ -135,7 +135,7 @@ public class MainActivity extends Activity {
         hero.addView(orb);gap(hero,15);
         TextView btn=text("Kapcsolat ellenőrzése  →",14,0xFF147D9B,true);btn.setGravity(Gravity.CENTER);btn.setPadding(0,dp(13),0,dp(13));btn.setBackground(shape(Color.WHITE,15));
         btn.setOnClickListener(v->checkRouter());hero.addView(btn);
-        connectionStatus=text("A kapcsolatot még nem ellenőriztük.",11,0xFFE8FFFF,false);connectionStatus.setGravity(Gravity.CENTER);gap(hero,10);hero.addView(connectionStatus);
+        connectionStatus=text("A kapcsolatot még nem ellenőriztük.",11,0xFFE8FFFF,false);connectionStatus.setGravity(Gravity.CENTER);connectionStatus.setTextIsSelectable(true);connectionStatus.setLineSpacing(dp(3),1f);gap(hero,10);hero.addView(connectionStatus);
         content.addView(hero);section(content,"Gyors áttekintés","");gap(content,10);
         LinearLayout metrics=row();metrics.addView(metric("↓","Letöltés","— Mbps"),new LinearLayout.LayoutParams(0,-2,1));
         View spacer=new View(this);metrics.addView(spacer,lp(10,1));metrics.addView(metric("↑","Feltöltés","— Mbps"),new LinearLayout.LayoutParams(0,-2,1));content.addView(metrics);
@@ -194,7 +194,7 @@ public class MainActivity extends Activity {
         action(c,"Diagnosztika","Működési információk","⌕",v->info("A részletes diagnosztika későbbi verzióban érkezik."));content.addView(c);
         LinearLayout about=card();section(about,"Az alkalmazásról","");gap(about,9);
         about.addView(text("Huawei Router Manager",16,TEXT,true));gap(about,5);
-        about.addView(text("0.3.0 Preview  ·  HG8147X6 előkészítő kliens",12,MUTED,false));gap(about,10);
+        about.addView(text("0.3.2 Preview  ·  HG8147X6 előkészítő kliens",12,MUTED,false));gap(about,10);
         about.addView(text("A kliens jelenleg csak a router webes felületének elérhetőségét teszteli. Nem végez bejelentkezést, forgalommérést vagy eszköztiltást.",11,MUTED,false));content.addView(about);
     }
     private void settings(){
@@ -206,7 +206,7 @@ public class MainActivity extends Activity {
         action(c,"Mentés","Helyi titkosított tárolás","✓",v->{
             address=hostInput.getText().toString().trim();if(address.isEmpty()){info("Add meg a router címét.");return;}
             save("host",address);save("username",userInput.getText().toString());save("secret",encrypt(passInput.getText().toString()));connectionStatus.setText("Beállítások mentve ezen a telefonon.");});
-        connectionStatus=text("A teszt csak HTTP GET kérést küld, nem jelentkezik be.",11,MUTED,false);c.addView(connectionStatus);
+        connectionStatus=text("A teszt csak HTTP GET kérést küld, nem jelentkezik be.",11,MUTED,false);connectionStatus.setTextIsSelectable(true);connectionStatus.setLineSpacing(dp(3),1f);c.addView(connectionStatus);
         content.addView(c);action(content,"Vissza","Főoldal","←",v->showTab(3));
     }
     private EditText field(String hint,String value,boolean password){
@@ -235,13 +235,13 @@ public class MainActivity extends Activity {
                 String scripts=joinMatches(html,"(?is)<script[^>]*src\\s*=\\s*['\\\"]([^'\\\"]+)");
                 String inputs=joinMatches(html,"(?is)<input[^>]*(?:name|id)\\s*=\\s*['\\\"]([^'\\\"]+)");
                 StringBuilder b=new StringBuilder();
-                b.append("HTTP válasz: ").append(code).append("\\n");
-                b.append("Végső URL: ").append(con.getURL()).append("\\n");
-                b.append("Content-Type: ").append(con.getContentType()).append("\\n");
-                b.append("Oldalcím: ").append(title.isEmpty()?"(nincs)":title).append("\\n");
-                b.append("Űrlap action: ").append(form.isEmpty()?"(nem található)":form).append("\\n");
-                b.append("Input mezők neve/ID-je: ").append(inputs.isEmpty()?"(nem található)":inputs).append("\\n");
-                b.append("Külső JavaScript fájlok: ").append(scripts.isEmpty()?"(nincs)":scripts).append("\\n");
+                b.append("HTTP válasz: ").append(code).append("\n");
+                b.append("Végső URL: ").append(con.getURL()).append("\n");
+                b.append("Content-Type: ").append(con.getContentType()).append("\n");
+                b.append("Oldalcím: ").append(title.isEmpty()?"(nincs)":title).append("\n");
+                b.append("Űrlap action: ").append(form.isEmpty()?"(nem található)":form).append("\n");
+                b.append("Input mezők neve/ID-je: ").append(inputs.isEmpty()?"(nem található)":inputs).append("\n");
+                b.append("Külső JavaScript fájlok: ").append(scripts.isEmpty()?"(nincs)":scripts).append("\n");
                 b.append("\\nEz a vizsgálat nem küldi el a felhasználónevet vagy jelszót, és nem módosít routerbeállítást.");
                 result=b.toString();
             }catch(Exception e){result="A vizsgálat nem sikerült: "+e.getClass().getSimpleName()+" – "+e.getMessage();}
