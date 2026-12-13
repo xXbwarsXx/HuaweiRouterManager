@@ -26,3 +26,7 @@ HG8147X6 firmware and ISP customizations may expose different web APIs. Login fl
 - For remote access, use a properly configured VPN (for example WireGuard) and connect to the private router address through the tunnel.
 - Prefer HTTPS where supported. The default local HTTP URL is only for reachability checks; do not send credentials over an untrusted network.
 \n\n## 0.3.0 preview\n\nThe interface now follows a light, Deco-inspired visual direction with a four-section bottom navigation, animated screen transitions, a softly pulsing network indicator, and a simplified network topology illustration. Router telemetry, security events, client discovery, and parental controls remain clearly marked as unavailable until the HG8147X6 firmware API is implemented.\n
+
+## 0.3.4 – HTTPS router diagnostics
+
+Adds an HTTPS diagnostic request to `https://<router-host>:80/`, matching the redirect behavior observed on the HG8147X6. The first connection displays the router certificate SHA-256 fingerprint and requires explicit user approval; after approval, the fingerprint is pinned locally and subsequent connections reject a changed certificate. The diagnostic only performs a GET request and does not submit login credentials or change router settings. This is a discovery step, not yet a login/API implementation.
