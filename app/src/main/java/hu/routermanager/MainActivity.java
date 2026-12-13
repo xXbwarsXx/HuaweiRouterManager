@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private EditText hostInput,userInput,passInput;
     private TextView connectionStatus;
     private String address="http://192.168.100.1";
+    private volatile String lastRouterHtml="";
     private int currentTab=0;
 
     @Override public void onCreate(Bundle state) {
@@ -135,7 +136,7 @@ public class MainActivity extends Activity {
         hero.addView(orb);gap(hero,15);
         TextView btn=text("Kapcsolat ellenőrzése  →",14,0xFF147D9B,true);btn.setGravity(Gravity.CENTER);btn.setPadding(0,dp(13),0,dp(13));btn.setBackground(shape(Color.WHITE,15));
         btn.setOnClickListener(v->checkRouter());hero.addView(btn);
-        connectionStatus=text("A kapcsolatot még nem ellenőriztük.",11,0xFFE8FFFF,false);connectionStatus.setGravity(Gravity.CENTER);connectionStatus.setTextIsSelectable(true);connectionStatus.setLineSpacing(dp(3),1f);gap(hero,10);hero.addView(connectionStatus);
+        connectionStatus=text("A kapcsolatot még nem ellenőriztük.",11,0xFFE8FFFF,false);connectionStatus.setGravity(Gravity.CENTER);connectionStatus.setTextIsSelectable(true);connectionStatus.setLineSpacing(dp(3),1f);connectionStatus.setOnLongClickListener(v->{copyRouterHtml();return true;});gap(hero,10);hero.addView(connectionStatus);
         content.addView(hero);section(content,"Gyors áttekintés","");gap(content,10);
         LinearLayout metrics=row();metrics.addView(metric("↓","Letöltés","— Mbps"),new LinearLayout.LayoutParams(0,-2,1));
         View spacer=new View(this);metrics.addView(spacer,lp(10,1));metrics.addView(metric("↑","Feltöltés","— Mbps"),new LinearLayout.LayoutParams(0,-2,1));content.addView(metrics);
@@ -206,7 +207,7 @@ public class MainActivity extends Activity {
         action(c,"Mentés","Helyi titkosított tárolás","✓",v->{
             address=hostInput.getText().toString().trim();if(address.isEmpty()){info("Add meg a router címét.");return;}
             save("host",address);save("username",userInput.getText().toString());save("secret",encrypt(passInput.getText().toString()));connectionStatus.setText("Beállítások mentve ezen a telefonon.");});
-        connectionStatus=text("A teszt csak HTTP GET kérést küld, nem jelentkezik be.",11,MUTED,false);connectionStatus.setTextIsSelectable(true);connectionStatus.setLineSpacing(dp(3),1f);c.addView(connectionStatus);
+        connectionStatus=text("A teszt csak HTTP GET kérést küld, nem jelentkezik be.",11,MUTED,false);connectionStatus.setTextIsSelectable(true);connectionStatus.setLineSpacing(dp(3),1f);connectionStatus.setOnLongClickListener(v->{copyRouterHtml();return true;});c.addView(connectionStatus);
         content.addView(c);action(content,"Vissza","Főoldal","←",v->showTab(3));
     }
     private EditText field(String hint,String value,boolean password){
@@ -230,6 +231,7 @@ public class MainActivity extends Activity {
                 ByteArrayOutputStream out=new ByteArrayOutputStream();
                 if(in!=null){byte[] buf=new byte[4096];int n,total=0;while((n=in.read(buf))>0&&total<262144){out.write(buf,0,n);total+=n;}in.close();}
                 String html=new String(out.toByteArray(),StandardCharsets.UTF_8);
+                lastRouterHtml=html;
                 String title=match(html,"(?is)<title[^>]*>(.*?)</title>");
                 String form=match(html,"(?is)<form[^>]*action\\s*=\\s*['\\\"]?([^'\\\"\\s>]+)");
                 String scripts=joinMatches(html,"(?is)<script[^>]*src\\s*=\\s*['\\\"]([^'\\\"]+)");
@@ -242,7 +244,10 @@ public class MainActivity extends Activity {
                 b.append("Űrlap action: ").append(form.isEmpty()?"(nem található)":form).append("\n");
                 b.append("Input mezők neve/ID-je: ").append(inputs.isEmpty()?"(nem található)":inputs).append("\n");
                 b.append("Külső JavaScript fájlok: ").append(scripts.isEmpty()?"(nincs)":scripts).append("\n");
-                b.append("\nEz a vizsgálat nem küldi el a felhasználónevet vagy jelszót, és nem módosít routerbeállítást.");
+                b.append("\nHTML mérete: ").append(html.length()).append(" karakter");
+                b.append("\nIframe-ek száma: ").append(countMatches(html,"(?is)<iframe\\b"));
+                b.append("\nInline JavaScript blokkok: ").append(countMatches(html,"(?is)<script(?![^>]*src)[^>]*>"));
+                b.append("\nA HTML-forrás másolásához tartsd hosszan nyomva ezt az eredményt.");
                 result=b.toString();
             }catch(Exception e){result="A vizsgálat nem sikerült: "+e.getClass().getSimpleName()+" – "+e.getMessage();}
             finally{if(con!=null)con.disconnect();}
@@ -251,6 +256,13 @@ public class MainActivity extends Activity {
     }
     private String match(String source,String regex){
         Matcher m=Pattern.compile(regex).matcher(source);return m.find()?m.group(1).replaceAll("\\s+"," ").trim():"";
+    }
+    private int countMatches(String source,String regex){Matcher m=Pattern.compile(regex).matcher(source);int n=0;while(m.find())n++;return n;}
+    private void copyRouterHtml(){
+        if(lastRouterHtml.isEmpty()){info("Előbb futtasd a kapcsolatvizsgálatot.");return;}
+        android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("Router HTML",lastRouterHtml));
+        Toast.makeText(this,"A HTML-forrás a vágólapra került. Megosztás előtt ellenőrizd a személyes és eszközazonosító adatokat.",Toast.LENGTH_LONG).show();
     }
     private String joinMatches(String source,String regex){
         Matcher m=Pattern.compile(regex).matcher(source);StringBuilder b=new StringBuilder();int count=0;
