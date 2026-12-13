@@ -2,7 +2,7 @@
 
 Native Android companion for the Huawei HG8147X6.
 
-## Preview 0.2.0
+## Preview 0.3.0
 - Redesigned dark interface with clearer hierarchy, modern cards and action rows.
 - System-bar insets are applied to the root view so content does not draw underneath the status bar or navigation bar.
 - Router address and credentials are stored locally; the password is encrypted using an Android Keystore-backed AES/GCM key.
@@ -25,3 +25,4 @@ HG8147X6 firmware and ISP customizations may expose different web APIs. Login fl
 - Do not expose the router admin interface directly to the public internet.
 - For remote access, use a properly configured VPN (for example WireGuard) and connect to the private router address through the tunnel.
 - Prefer HTTPS where supported. The default local HTTP URL is only for reachability checks; do not send credentials over an untrusted network.
+\n\n## 0.3.0 preview\n\nThe interface now follows a light, Deco-inspired visual direction with a four-section bottom navigation, animated screen transitions, a softly pulsing network indicator, and a simplified network topology illustration. Router telemetry, security events, client discovery, and parental controls remain clearly marked as unavailable until the HG8147X6 firmware API is implemented.\n
