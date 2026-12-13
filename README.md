@@ -15,7 +15,7 @@ Every push to `main` builds an unsigned release APK and publishes/replaces the *
 
 The same APK is also available as a workflow artifact for 14 days. Push a version tag such as `v0.2.0` to create a permanent versioned GitHub Release.
 
-The APK produced here is unsigned for Play Store distribution. Android may show an installation warning; a signed release build can be configured later with a private signing key stored in GitHub Actions Secrets.
+The APK is signed with Gradle's default debug certificate so it can be installed directly. This is a testing build, not a Play Store signing identity. Because GitHub-hosted runners generate their own debug key, a later build may not install as an in-place update over an earlier one; uninstall the old preview first. A persistent private release key can be configured through GitHub Actions Secrets when the app is ready for regular distribution.
 
 ## Router integration status
 HG8147X6 firmware and ISP customizations may expose different web APIs. Login flow, CSRF/session handling, connected-client data, traffic counters and client block/unblock actions must be discovered and tested against the owner's router on the LAN before implementing them. Do not assume TR-064, UPnP or a particular Huawei API is enabled.
