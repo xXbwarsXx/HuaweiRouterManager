@@ -290,7 +290,7 @@ public class MainActivity extends Activity {
                 }};
                 SSLContext ssl=SSLContext.getInstance("TLS");ssl.init(null,managers,new java.security.SecureRandom());
                 con=(HttpsURLConnection)secure.openConnection();con.setSSLSocketFactory(ssl.getSocketFactory());
-                con.setHostnameVerifier((session,requestedHost)->routerHostname.equalsIgnoreCase(requestedHost));
+                con.setHostnameVerifier((requestedHost,session)->routerHostname.equalsIgnoreCase(requestedHost));
                 con.setConnectTimeout(8000);con.setReadTimeout(8000);con.setRequestMethod("GET");
                 con.setRequestProperty("User-Agent","HuaweiRouterManager/0.3.4");
                 int code=con.getResponseCode();
