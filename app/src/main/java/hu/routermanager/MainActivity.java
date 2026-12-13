@@ -17,6 +17,10 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import javax.crypto.Cipher;
@@ -213,14 +217,45 @@ public class MainActivity extends Activity {
     private void checkRouter(){
         final String target=hostInput!=null&&currentTab==3?hostInput.getText().toString().trim():address;
         if(target.isEmpty()){if(connectionStatus!=null)connectionStatus.setText("Add meg a router címét a beállításokban.");else Toast.makeText(this,"Add meg a router címét a beállításokban.",Toast.LENGTH_LONG).show();return;}
-        if(connectionStatus!=null)connectionStatus.setText("Kapcsolat ellenőrzése…");
+        if(connectionStatus!=null)connectionStatus.setText("Router webfelületének vizsgálata…");
         new Thread(()->{
-            String result;
-            try{HttpURLConnection con=(HttpURLConnection)new URL(target).openConnection();con.setConnectTimeout(5000);con.setReadTimeout(5000);con.setRequestMethod("GET");
-                int code=con.getResponseCode();result="A webes felület válaszol. HTTP "+code+". Ez még nem igazolja a router API-hozzáférést.";con.disconnect();
-            }catch(Exception e){result="Nem érhető el: "+e.getClass().getSimpleName()+" – "+e.getMessage();}
+            String result; HttpURLConnection con=null;
+            try{
+                URL base=new URL(target.endsWith("/")?target:target+"/");
+                con=(HttpURLConnection)base.openConnection();con.setConnectTimeout(6000);con.setReadTimeout(6000);
+                con.setRequestMethod("GET");con.setInstanceFollowRedirects(true);
+                con.setRequestProperty("User-Agent","HuaweiRouterManager/0.3.2 (local diagnostics)");
+                int code=con.getResponseCode();
+                InputStream in=(code>=400)?con.getErrorStream():con.getInputStream();
+                ByteArrayOutputStream out=new ByteArrayOutputStream();
+                if(in!=null){byte[] buf=new byte[4096];int n,total=0;while((n=in.read(buf))>0&&total<262144){out.write(buf,0,n);total+=n;}in.close();}
+                String html=new String(out.toByteArray(),StandardCharsets.UTF_8);
+                String title=match(html,"(?is)<title[^>]*>(.*?)</title>");
+                String form=match(html,"(?is)<form[^>]*action\\s*=\\s*['\\\"]?([^'\\\"\\s>]+)");
+                String scripts=joinMatches(html,"(?is)<script[^>]*src\\s*=\\s*['\\\"]([^'\\\"]+)");
+                String inputs=joinMatches(html,"(?is)<input[^>]*(?:name|id)\\s*=\\s*['\\\"]([^'\\\"]+)");
+                StringBuilder b=new StringBuilder();
+                b.append("HTTP válasz: ").append(code).append("\\n");
+                b.append("Végső URL: ").append(con.getURL()).append("\\n");
+                b.append("Content-Type: ").append(con.getContentType()).append("\\n");
+                b.append("Oldalcím: ").append(title.isEmpty()?"(nincs)":title).append("\\n");
+                b.append("Űrlap action: ").append(form.isEmpty()?"(nem található)":form).append("\\n");
+                b.append("Input mezők neve/ID-je: ").append(inputs.isEmpty()?"(nem található)":inputs).append("\\n");
+                b.append("Külső JavaScript fájlok: ").append(scripts.isEmpty()?"(nincs)":scripts).append("\\n");
+                b.append("\\nEz a vizsgálat nem küldi el a felhasználónevet vagy jelszót, és nem módosít routerbeállítást.");
+                result=b.toString();
+            }catch(Exception e){result="A vizsgálat nem sikerült: "+e.getClass().getSimpleName()+" – "+e.getMessage();}
+            finally{if(con!=null)con.disconnect();}
             final String msg=result;runOnUiThread(()->{if(connectionStatus!=null)connectionStatus.setText(msg);else Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});
         }).start();
+    }
+    private String match(String source,String regex){
+        Matcher m=Pattern.compile(regex).matcher(source);return m.find()?m.group(1).replaceAll("\\s+"," ").trim():"";
+    }
+    private String joinMatches(String source,String regex){
+        Matcher m=Pattern.compile(regex).matcher(source);StringBuilder b=new StringBuilder();int count=0;
+        while(m.find()&&count<12){if(count++>0)b.append(", ");b.append(m.group(1));}
+        return b.toString();
     }
     private void info(String s){new android.app.AlertDialog.Builder(this).setMessage(s).setPositiveButton("Rendben",null).show();}
     private SharedPreferences prefs(){return getSharedPreferences("router",MODE_PRIVATE);}
