@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
         TextView sub=text("A router helyi kezelőfelületének állapotát ellenőrizheted innen.",13,0xFFE8FFFF,false);sub.setLineSpacing(dp(3),1f);hero.addView(sub);
         gap(hero,18);
         LinearLayout orb=row();orb.setGravity(Gravity.CENTER);
-        TextView router=text("⌂",42,Color.WHITE,true);router.setGravity(Gravity.CENTER);router.setBackground(shape(0x553FFFFFF,70));orb.addView(router,lp(76,76));
+        TextView router=text("⌂",42,Color.WHITE,true);router.setGravity(Gravity.CENTER);router.setBackground(shape(0x55FFFFFF,70));orb.addView(router,lp(76,76));
         hero.addView(orb);gap(hero,15);
         TextView btn=text("Kapcsolat ellenőrzése  →",14,0xFF147D9B,true);btn.setGravity(Gravity.CENTER);btn.setPadding(0,dp(13),0,dp(13));btn.setBackground(shape(Color.WHITE,15));
         btn.setOnClickListener(v->checkRouter());hero.addView(btn);
@@ -154,9 +154,10 @@ public class MainActivity extends Activity {
         View pulse=new View(this);pulse.setBackground(shape(CYAN,8));LinearLayout.LayoutParams p=lp(8,8);p.gravity=Gravity.CENTER;p.topMargin=dp(7);parent.addView(pulse,p);
         ObjectAnimator a=ObjectAnimator.ofFloat(pulse,"alpha",1f,.25f,1f);a.setDuration(1500);a.setRepeatCount(ValueAnimator.INFINITE);a.start();
     }
-    private void node(String icon,String name){
+    private LinearLayout node(String icon,String name){
         LinearLayout n=col();n.setGravity(Gravity.CENTER);TextView i=text(icon,20,CYAN,true);i.setGravity(Gravity.CENTER);i.setBackground(shape(PALE,50));n.addView(i,lp(46,46));gap(n,5);n.addView(text(name,9,MUTED,true));
         // The small topology nodes are illustrative, not discovered network devices.
+        return n;
     }
     private void security(){
         heading("VÉDELEM  /  BIZTONSÁG","Biztonság","A hálózat védelmi állapotának áttekintése.");
