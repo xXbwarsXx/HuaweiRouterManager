@@ -131,6 +131,7 @@ public class MainActivity extends Activity {
         hero.addView(orb);gap(hero,15);
         TextView btn=text("Kapcsolat ellenőrzése  →",14,0xFF147D9B,true);btn.setGravity(Gravity.CENTER);btn.setPadding(0,dp(13),0,dp(13));btn.setBackground(shape(Color.WHITE,15));
         btn.setOnClickListener(v->checkRouter());hero.addView(btn);
+        connectionStatus=text("A kapcsolatot még nem ellenőriztük.",11,0xFFE8FFFF,false);connectionStatus.setGravity(Gravity.CENTER);gap(hero,10);hero.addView(connectionStatus);
         content.addView(hero);section(content,"Gyors áttekintés","");gap(content,10);
         LinearLayout metrics=row();metrics.addView(metric("↓","Letöltés","— Mbps"),new LinearLayout.LayoutParams(0,-2,1));
         View spacer=new View(this);metrics.addView(spacer,lp(10,1));metrics.addView(metric("↑","Feltöltés","— Mbps"),new LinearLayout.LayoutParams(0,-2,1));content.addView(metrics);
@@ -200,7 +201,7 @@ public class MainActivity extends Activity {
         c.addView(text("A jelszó Android Keystore által védett AES/GCM titkosítással kerül helyi tárolásra. Nem kerül a GitHubra.",11,MUTED,false));gap(c,15);
         action(c,"Mentés","Helyi titkosított tárolás","✓",v->{
             address=hostInput.getText().toString().trim();if(address.isEmpty()){info("Add meg a router címét.");return;}
-            save("host",address);save("username",userInput.getText().toString());save("secret",encrypt(passInput.getText().toString()));info("Beállítások mentve.");});
+            save("host",address);save("username",userInput.getText().toString());save("secret",encrypt(passInput.getText().toString()));connectionStatus.setText("Beállítások mentve ezen a telefonon.");});
         connectionStatus=text("A teszt csak HTTP GET kérést küld, nem jelentkezik be.",11,MUTED,false);c.addView(connectionStatus);
         content.addView(c);action(content,"Vissza","Főoldal","←",v->showTab(3));
     }
@@ -211,14 +212,14 @@ public class MainActivity extends Activity {
     private void fieldBlock(LinearLayout p,String title,EditText e){p.addView(text(title,10,MUTED,true));gap(p,6);p.addView(e);gap(p,14);}
     private void checkRouter(){
         final String target=hostInput!=null&&currentTab==3?hostInput.getText().toString().trim():address;
-        if(target.isEmpty()){info("Add meg a router címét a beállításokban.");return;}
-        if(connectionStatus!=null&&currentTab==3)connectionStatus.setText("Kapcsolat ellenőrzése…");
+        if(target.isEmpty()){if(connectionStatus!=null)connectionStatus.setText("Add meg a router címét a beállításokban.");else Toast.makeText(this,"Add meg a router címét a beállításokban.",Toast.LENGTH_LONG).show();return;}
+        if(connectionStatus!=null)connectionStatus.setText("Kapcsolat ellenőrzése…");
         new Thread(()->{
             String result;
             try{HttpURLConnection con=(HttpURLConnection)new URL(target).openConnection();con.setConnectTimeout(5000);con.setReadTimeout(5000);con.setRequestMethod("GET");
                 int code=con.getResponseCode();result="A webes felület válaszol. HTTP "+code+". Ez még nem igazolja a router API-hozzáférést.";con.disconnect();
             }catch(Exception e){result="Nem érhető el: "+e.getClass().getSimpleName()+" – "+e.getMessage();}
-            final String msg=result;runOnUiThread(()->{if(connectionStatus!=null&&currentTab==3)connectionStatus.setText(msg);else info(msg);});
+            final String msg=result;runOnUiThread(()->{if(connectionStatus!=null)connectionStatus.setText(msg);else Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});
         }).start();
     }
     private void info(String s){new android.app.AlertDialog.Builder(this).setMessage(s).setPositiveButton("Rendben",null).show();}
