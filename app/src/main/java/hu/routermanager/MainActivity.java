@@ -197,7 +197,8 @@ public class MainActivity extends Activity {
         action(c,"Kapcsolat beállítása","Helyi cím és hitelesítő adatok","⌘",v->settings());
         action(c,"Kapcsolat tesztelése","HTTP elérhetőség ellenőrzése","↗",v->checkRouter());
         action(c,"HTTPS kezelőfelület vizsgálata","Biztonságos routeroldal betöltése a 80-as porton","🔒",v->checkRouterHttps());
-        action(c,"Diagnosztika","Működési információk","⌕",v->info("A részletes diagnosztika későbbi verzióban érkezik."));content.addView(c);
+        action(c,"Diagnosztika","Működési információk","⌕",v->info("A részletes diagnosztika későbbi verzióban érkezik."));
+        connectionStatus=text("A router diagnosztikai eredményei itt jelennek meg.",11,MUTED,false);connectionStatus.setTextIsSelectable(true);connectionStatus.setOnLongClickListener(v->{copyRouterHtml();return true;});c.addView(connectionStatus);content.addView(c);
         LinearLayout about=card();section(about,"Az alkalmazásról","");gap(about,9);
         about.addView(text("Huawei Router Manager",16,TEXT,true));gap(about,5);
         about.addView(text("0.3.2 Preview  ·  HG8147X6 előkészítő kliens",12,MUTED,false));gap(about,10);
@@ -268,7 +269,8 @@ public class MainActivity extends Activity {
             try{
                 URL configured=new URL(target);
                 host=configured.getHost();
-                URL secure=new URL("https",host,80,"/");
+                final String routerHostname=host;
+                URL secure=new URL("https",routerHostname,80,"/");
                 String pinKey="tls_pin_"+host.replaceAll("[^A-Za-z0-9]","_");
                 String savedPin=load(pinKey);
                 final String expected=savedPin;
@@ -288,7 +290,7 @@ public class MainActivity extends Activity {
                 }};
                 SSLContext ssl=SSLContext.getInstance("TLS");ssl.init(null,managers,new java.security.SecureRandom());
                 con=(HttpsURLConnection)secure.openConnection();con.setSSLSocketFactory(ssl.getSocketFactory());
-                con.setHostnameVerifier((session,requestedHost)->host.equalsIgnoreCase(requestedHost));
+                con.setHostnameVerifier((session,requestedHost)->routerHostname.equalsIgnoreCase(requestedHost));
                 con.setConnectTimeout(8000);con.setReadTimeout(8000);con.setRequestMethod("GET");
                 con.setRequestProperty("User-Agent","HuaweiRouterManager/0.3.4");
                 int code=con.getResponseCode();
