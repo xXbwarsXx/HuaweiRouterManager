@@ -242,7 +242,7 @@ public class MainActivity extends Activity {
                 b.append("Űrlap action: ").append(form.isEmpty()?"(nem található)":form).append("\n");
                 b.append("Input mezők neve/ID-je: ").append(inputs.isEmpty()?"(nem található)":inputs).append("\n");
                 b.append("Külső JavaScript fájlok: ").append(scripts.isEmpty()?"(nincs)":scripts).append("\n");
-                b.append("\\nEz a vizsgálat nem küldi el a felhasználónevet vagy jelszót, és nem módosít routerbeállítást.");
+                b.append("\nEz a vizsgálat nem küldi el a felhasználónevet vagy jelszót, és nem módosít routerbeállítást.");
                 result=b.toString();
             }catch(Exception e){result="A vizsgálat nem sikerült: "+e.getClass().getSimpleName()+" – "+e.getMessage();}
             finally{if(con!=null)con.disconnect();}
