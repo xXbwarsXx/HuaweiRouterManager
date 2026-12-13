@@ -28,6 +28,10 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import android.util.Base64;
+import javax.net.ssl.*;
+import java.security.MessageDigest;
+import java.security.cert.X509Certificate;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
     private static final int BG=0xFFF2FAFD, CARD=Color.WHITE, TEXT=0xFF142B3A, MUTED=0xFF718995;
@@ -192,6 +196,7 @@ public class MainActivity extends Activity {
         LinearLayout c=card();section(c,"Router kezelése","");gap(c,12);
         action(c,"Kapcsolat beállítása","Helyi cím és hitelesítő adatok","⌘",v->settings());
         action(c,"Kapcsolat tesztelése","HTTP elérhetőség ellenőrzése","↗",v->checkRouter());
+        action(c,"HTTPS kezelőfelület vizsgálata","Biztonságos routeroldal betöltése a 80-as porton","🔒",v->checkRouterHttps());
         action(c,"Diagnosztika","Működési információk","⌕",v->info("A részletes diagnosztika későbbi verzióban érkezik."));content.addView(c);
         LinearLayout about=card();section(about,"Az alkalmazásról","");gap(about,9);
         about.addView(text("Huawei Router Manager",16,TEXT,true));gap(about,5);
@@ -253,6 +258,79 @@ public class MainActivity extends Activity {
             finally{if(con!=null)con.disconnect();}
             final String msg=result;runOnUiThread(()->{if(connectionStatus!=null)connectionStatus.setText(msg);else Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});
         }).start();
+    }
+    private void checkRouterHttps(){
+        final String target=hostInput!=null&&currentTab==3?hostInput.getText().toString().trim():address;
+        if(target.isEmpty()){info("Előbb állítsd be a router címét.");return;}
+        if(connectionStatus!=null)connectionStatus.setText("HTTPS kapcsolat vizsgálata a router 80-as portján…");
+        new Thread(()->{
+            HttpsURLConnection con=null; String report=null, fingerprint=null, host=null;
+            try{
+                URL configured=new URL(target);
+                host=configured.getHost();
+                URL secure=new URL("https",host,80,"/");
+                String pinKey="tls_pin_"+host.replaceAll("[^A-Za-z0-9]","_");
+                String savedPin=load(pinKey);
+                final String expected=savedPin;
+                final String[] observed={null};
+                TrustManager[] managers=new TrustManager[]{new X509TrustManager(){
+                    public void checkClientTrusted(X509Certificate[] chain,String authType){}
+                    public void checkServerTrusted(X509Certificate[] chain,String authType) throws java.security.cert.CertificateException {
+                        if(chain==null||chain.length==0)throw new java.security.cert.CertificateException("A router nem küldött tanúsítványt.");
+                        try{
+                            String fp=sha256(chain[0]);observed[0]=fp;
+                            if(expected!=null&&!expected.isEmpty()&&!expected.equals(fp))
+                                throw new java.security.cert.CertificateException("A router HTTPS-tanúsítványa megváltozott. Biztonsági okból megszakítva.");
+                        }catch(java.security.cert.CertificateException e){throw e;}
+                        catch(Exception e){throw new java.security.cert.CertificateException(e);}
+                    }
+                    public X509Certificate[] getAcceptedIssuers(){return new X509Certificate[0];}
+                }};
+                SSLContext ssl=SSLContext.getInstance("TLS");ssl.init(null,managers,new java.security.SecureRandom());
+                con=(HttpsURLConnection)secure.openConnection();con.setSSLSocketFactory(ssl.getSocketFactory());
+                con.setHostnameVerifier((session,requestedHost)->host.equalsIgnoreCase(requestedHost));
+                con.setConnectTimeout(8000);con.setReadTimeout(8000);con.setRequestMethod("GET");
+                con.setRequestProperty("User-Agent","HuaweiRouterManager/0.3.4");
+                int code=con.getResponseCode();
+                InputStream in=(code>=400)?con.getErrorStream():con.getInputStream();
+                ByteArrayOutputStream out=new ByteArrayOutputStream();
+                if(in!=null){byte[] buf=new byte[4096];int n,total=0;while((n=in.read(buf))>0&&total<524288){out.write(buf,0,n);total+=n;}in.close();}
+                String html=new String(out.toByteArray(),StandardCharsets.UTF_8);
+                lastRouterHtml=html;fingerprint=observed[0];
+                String title=match(html,"(?is)<title[^>]*>(.*?)</title>");
+                String form=match(html,"(?is)<form[^>]*action\\s*=\\s*['\\\"]?([^'\\\"\\s>]+)");
+                String inputs=joinMatches(html,"(?is)<input[^>]*(?:name|id)\\s*=\\s*['\\\"]([^'\\\"]+)");
+                String scripts=joinMatches(html,"(?is)<script[^>]*src\\s*=\\s*['\\\"]([^'\\\"]+)");
+                report="HTTPS válasz: "+code+"\\nCím: "+secure+"\\nOldalcím: "+(title.isEmpty()?"(nincs)":title)
+                    +"\\nŰrlap action: "+(form.isEmpty()?"(nem található)":form)
+                    +"\\nInput mezők: "+(inputs.isEmpty()?"(nincs)":inputs)
+                    +"\\nJavaScript fájlok: "+(scripts.isEmpty()?"(nincs)":scripts)
+                    +"\\nHTML méret: "+html.length()+" karakter\\nTanúsítvány SHA-256: "+fingerprint;
+                if(expected!=null&&!expected.isEmpty()) report="Rögzített tanúsítvány ellenőrizve.\\n"+report;
+            }catch(Exception e){report="HTTPS vizsgálat sikertelen: "+e.getClass().getSimpleName()+" – "+e.getMessage();}
+            finally{if(con!=null)con.disconnect();}
+            final String result=report, fp=fingerprint, routerHost=host;
+            runOnUiThread(()->{
+                if(fp!=null){
+                    String key="tls_pin_"+routerHost.replaceAll("[^A-Za-z0-9]","_");
+                    String existing=load(key);
+                    if(existing.isEmpty()){
+                        new android.app.AlertDialog.Builder(this)
+                            .setTitle("Router HTTPS-tanúsítvány")
+                            .setMessage("Első kapcsolat ehhez a routerhez. A tanúsítvány SHA-256 ujjlenyomata:\\n\\n"+fp+"\\n\\nCsak akkor fogadd el, ha biztosan a saját routered helyi kezelőfelületéhez csatlakozol. Az elfogadás után az alkalmazás ehhez az ujjlenyomathoz köti a HTTPS-kapcsolatot.")
+                            .setNegativeButton("Mégse",(d,w)->{if(connectionStatus!=null)connectionStatus.setText("A tanúsítvány nincs elfogadva; HTTPS-adat nem kerül felhasználásra.");})
+                            .setPositiveButton("Elfogadom",(d,w)->{save(key,fp);if(connectionStatus!=null)connectionStatus.setText(result);})
+                            .show();
+                    }else if(connectionStatus!=null)connectionStatus.setText(result);
+                }else if(connectionStatus!=null)connectionStatus.setText(result);
+                else info(result);
+            });
+        }).start();
+    }
+    private String sha256(X509Certificate cert) throws Exception{
+        byte[] digest=MessageDigest.getInstance("SHA-256").digest(cert.getEncoded());
+        StringBuilder b=new StringBuilder();for(byte v:digest)b.append(String.format(Locale.US,"%02X",v&0xff));
+        return b.toString().replaceAll("(.{2})","$1:").replaceAll(":$","");
     }
     private String match(String source,String regex){
         Matcher m=Pattern.compile(regex).matcher(source);return m.find()?m.group(1).replaceAll("\\s+"," ").trim():"";
