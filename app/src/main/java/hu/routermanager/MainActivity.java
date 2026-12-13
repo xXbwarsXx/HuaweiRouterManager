@@ -225,7 +225,7 @@ public class MainActivity extends Activity {
                 URL base=new URL(target.endsWith("/")?target:target+"/");
                 con=(HttpURLConnection)base.openConnection();con.setConnectTimeout(6000);con.setReadTimeout(6000);
                 con.setRequestMethod("GET");con.setInstanceFollowRedirects(true);
-                con.setRequestProperty("User-Agent","HuaweiRouterManager/0.3.2 (local diagnostics)");
+                con.setRequestProperty("User-Agent","HuaweiRouterManager/0.3.3 (local diagnostics)");
                 int code=con.getResponseCode();
                 InputStream in=(code>=400)?con.getErrorStream():con.getInputStream();
                 ByteArrayOutputStream out=new ByteArrayOutputStream();
