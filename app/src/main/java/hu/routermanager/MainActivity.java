@@ -201,7 +201,7 @@ public class MainActivity extends Activity {
         connectionStatus=text("A router diagnosztikai eredményei itt jelennek meg.",11,MUTED,false);connectionStatus.setTextIsSelectable(true);connectionStatus.setOnLongClickListener(v->{copyRouterHtml();return true;});c.addView(connectionStatus);content.addView(c);
         LinearLayout about=card();section(about,"Az alkalmazásról","");gap(about,9);
         about.addView(text("Huawei Router Manager",16,TEXT,true));gap(about,5);
-        about.addView(text("0.3.2 Preview  ·  HG8147X6 előkészítő kliens",12,MUTED,false));gap(about,10);
+        about.addView(text("0.3.4 Preview  ·  HG8147X6 előkészítő kliens",12,MUTED,false));gap(about,10);
         about.addView(text("A kliens jelenleg csak a router webes felületének elérhetőségét teszteli. Nem végez bejelentkezést, forgalommérést vagy eszköztiltást.",11,MUTED,false));content.addView(about);
     }
     private void settings(){
@@ -303,12 +303,12 @@ public class MainActivity extends Activity {
                 String form=match(html,"(?is)<form[^>]*action\\s*=\\s*['\\\"]?([^'\\\"\\s>]+)");
                 String inputs=joinMatches(html,"(?is)<input[^>]*(?:name|id)\\s*=\\s*['\\\"]([^'\\\"]+)");
                 String scripts=joinMatches(html,"(?is)<script[^>]*src\\s*=\\s*['\\\"]([^'\\\"]+)");
-                report="HTTPS válasz: "+code+"\\nCím: "+secure+"\\nOldalcím: "+(title.isEmpty()?"(nincs)":title)
-                    +"\\nŰrlap action: "+(form.isEmpty()?"(nem található)":form)
-                    +"\\nInput mezők: "+(inputs.isEmpty()?"(nincs)":inputs)
-                    +"\\nJavaScript fájlok: "+(scripts.isEmpty()?"(nincs)":scripts)
-                    +"\\nHTML méret: "+html.length()+" karakter\\nTanúsítvány SHA-256: "+fingerprint;
-                if(expected!=null&&!expected.isEmpty()) report="Rögzített tanúsítvány ellenőrizve.\\n"+report;
+                report="HTTPS válasz: "+code+"\nCím: "+secure+"\nOldalcím: "+(title.isEmpty()?"(nincs)":title)
+                    +"\nŰrlap action: "+(form.isEmpty()?"(nem található)":form)
+                    +"\nInput mezők: "+(inputs.isEmpty()?"(nincs)":inputs)
+                    +"\nJavaScript fájlok: "+(scripts.isEmpty()?"(nincs)":scripts)
+                    +"\nHTML méret: "+html.length()+" karakter\nTanúsítvány SHA-256: "+fingerprint;
+                if(expected!=null&&!expected.isEmpty()) report="Rögzített tanúsítvány ellenőrizve.\n"+report;
             }catch(Exception e){report="HTTPS vizsgálat sikertelen: "+e.getClass().getSimpleName()+" – "+e.getMessage();}
             finally{if(con!=null)con.disconnect();}
             final String result=report, fp=fingerprint, routerHost=host;
@@ -319,7 +319,7 @@ public class MainActivity extends Activity {
                     if(existing.isEmpty()){
                         new android.app.AlertDialog.Builder(this)
                             .setTitle("Router HTTPS-tanúsítvány")
-                            .setMessage("Első kapcsolat ehhez a routerhez. A tanúsítvány SHA-256 ujjlenyomata:\\n\\n"+fp+"\\n\\nCsak akkor fogadd el, ha biztosan a saját routered helyi kezelőfelületéhez csatlakozol. Az elfogadás után az alkalmazás ehhez az ujjlenyomathoz köti a HTTPS-kapcsolatot.")
+                            .setMessage("Első kapcsolat ehhez a routerhez. A tanúsítvány SHA-256 ujjlenyomata:\n\n"+fp+"\n\nCsak akkor fogadd el, ha biztosan a saját routered helyi kezelőfelületéhez csatlakozol. Az elfogadás után az alkalmazás ehhez az ujjlenyomathoz köti a HTTPS-kapcsolatot.")
                             .setNegativeButton("Mégse",(d,w)->{if(connectionStatus!=null)connectionStatus.setText("A tanúsítvány nincs elfogadva; HTTPS-adat nem kerül felhasználásra.");})
                             .setPositiveButton("Elfogadom",(d,w)->{save(key,fp);if(connectionStatus!=null)connectionStatus.setText(result);})
                             .show();
