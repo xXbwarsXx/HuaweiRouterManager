@@ -1,22 +1,27 @@
 # Huawei Router Manager
 
-Android companion app for the Huawei HG8147X6. This is an early integration scaffold, not yet a working router controller.
+Native Android companion for the Huawei HG8147X6.
 
-## Current status (0.1.0)
-- Native Android UI with dashboard, settings, devices and statistics sections.
-- Editable router URL (default: http://192.168.100.1).
-- Local credential storage encrypted with an AES/GCM key held in Android Keystore.
-- Basic HTTP reachability probe. This does **not** authenticate or change router settings.
-- No fabricated device list, throughput readings or controls.
+## Preview 0.2.0
+- Redesigned dark interface with clearer hierarchy, modern cards and action rows.
+- System-bar insets are applied to the root view so content does not draw underneath the status bar or navigation bar.
+- Router address and credentials are stored locally; the password is encrypted using an Android Keystore-backed AES/GCM key.
+- Basic HTTP reachability probe only. It does not authenticate or change router settings.
+- No fabricated connected-device list, traffic readings or controls.
 
-## Important next step
-HG8147X6 firmware and ISP customizations can expose different web APIs. The actual login flow, CSRF/session handling, connected-client data, traffic counters and client block/unblock actions must be discovered and tested against the owner's router on the LAN before implementing them. Do not assume TR-064, UPnP or a particular Huawei API is enabled.
+## Builds and downloads
+Every push to `main` builds an unsigned release APK and publishes/replaces the **Latest APK** prerelease at:
+`https://github.com/xXbwarsXx/HuaweiRouterManager/releases/tag/latest`
+
+The same APK is also available as a workflow artifact for 14 days. Push a version tag such as `v0.2.0` to create a permanent versioned GitHub Release.
+
+The APK produced here is unsigned for Play Store distribution. Android may show an installation warning; a signed release build can be configured later with a private signing key stored in GitHub Actions Secrets.
+
+## Router integration status
+HG8147X6 firmware and ISP customizations may expose different web APIs. Login flow, CSRF/session handling, connected-client data, traffic counters and client block/unblock actions must be discovered and tested against the owner's router on the LAN before implementing them. Do not assume TR-064, UPnP or a particular Huawei API is enabled.
 
 ## Security
 - Never commit router credentials, cookies, session tokens or exported configuration.
-- Do not expose the router's admin web interface directly to the public internet.
-- For remote access, use a properly configured VPN (for example WireGuard) and connect to the router's private address through the tunnel.
-- Prefer HTTPS where the router supports it. The initial local HTTP URL is only a reachability default; credentials must not be sent over an untrusted network.
-
-## Build
-GitHub Actions builds a debug APK on pushes and manual dispatch. Download it from the workflow run's **Artifacts** section.
+- Do not expose the router admin interface directly to the public internet.
+- For remote access, use a properly configured VPN (for example WireGuard) and connect to the private router address through the tunnel.
+- Prefer HTTPS where supported. The default local HTTP URL is only for reachability checks; do not send credentials over an untrusted network.
